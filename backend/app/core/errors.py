@@ -1,7 +1,8 @@
 from typing import Any, Dict, Optional
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class AppError(Exception):
@@ -62,9 +63,9 @@ def register_exception_handlers(app: FastAPI) -> None:
             ),
         )
 
-    @app.exception_handler(HTTPException)
+    @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(
-        _request: Request, exc: HTTPException
+        _request: Request, exc: StarletteHTTPException
     ) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status_code,
