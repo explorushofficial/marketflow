@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from google.cloud import firestore
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 from app.core.quota import quota_tracker
 from app.core.security import get_firestore_client
@@ -89,7 +90,11 @@ def get_year_bucket(symbol: str, year: int, use_cache: bool = True) -> Optional[
 def list_year_buckets_for_symbol(symbol: str) -> List[Dict[str, Any]]:
     norm_sym = normalize_symbol(symbol)
     db = get_firestore_client()
-    snaps = list(db.collection("price_series").where("symbol", "==", norm_sym).stream())
+    snaps = list(
+        db.collection("price_series")
+        .where(filter=FieldFilter("symbol", "==", norm_sym))
+        .stream()
+    )
     quota_tracker.record_read(max(1, len(snaps)))
     buckets = []
     for snap in snaps:

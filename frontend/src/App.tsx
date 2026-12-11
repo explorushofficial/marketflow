@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppShell } from "@/components/layout/AppShell";
-import { Card, ToastProvider } from "@/components/ui";
+import { ToastProvider } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/lib/api";
 import { AdminPage } from "@/pages/AdminPage";
@@ -15,16 +15,6 @@ import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ReplayPage } from "@/pages/ReplayPage";
 import { SettingsPage } from "@/pages/SettingsPage";
-
-function PlaceholderPage({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <Card title={title} subtitle={subtitle}>
-      <p className="text-xs text-ink-secondary">
-        Authenticated module shell ready. Implementation proceeds in the upcoming phase.
-      </p>
-    </Card>
-  );
-}
 
 function AuthenticatedShell({
   title,
@@ -98,7 +88,7 @@ function AppRoutes() {
               breadcrumbs={[{ label: "Dashboard" }]}
               asOfDate={asOfDate}
             >
-              <PlaceholderPage title="Dashboard" subtitle="Module 2 overview" />
+              <DashboardPage />
             </AuthenticatedShell>
           }
         />
@@ -162,10 +152,7 @@ function AppRoutes() {
               breadcrumbs={[{ label: "Home", to: "/" }, { label: "Decision Journal" }]}
               asOfDate={asOfDate}
             >
-              <PlaceholderPage
-                title="Decision Journal"
-                subtitle="Module 6 pre/post-replay reflections"
-              />
+              <JournalPage />
             </AuthenticatedShell>
           }
         />
@@ -190,7 +177,7 @@ function AppRoutes() {
               breadcrumbs={[{ label: "Home", to: "/" }, { label: "Settings" }]}
               asOfDate={asOfDate}
             >
-              <PlaceholderPage title="Settings" subtitle="Module 8 profile & methodology" />
+              <SettingsPage />
             </AuthenticatedShell>
           }
         />

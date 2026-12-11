@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MARKETFLOW
 
-## Getting Started
+Educational event-driven Indian equity-market analysis and no-look-ahead historical paper-trading simulator for students.
 
-First, run the development server:
+> **Disclaimer:** MARKETFLOW is strictly for educational use. It is **not** a live trading terminal, brokerage, or investment advisory service. Historical association does not establish causation, and all simulated P&L is gross (before brokerage, STT, GST, stamp duty, or slippage).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Architecture
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, React Router, Apache ECharts, Lucide React (`frontend/`)
+- **Backend:** Python 3.12+, FastAPI, Pydantic v2, Firebase Admin SDK, Pandas, NumPy (`backend/`)
+- **Auth & Database:** Firebase Authentication (Email/Password) & Cloud Firestore Spark Plan (`firebase/`)
+- **Docs:** [QUOTA.md](docs/QUOTA.md), [METHODOLOGY.md](docs/METHODOLOGY.md), [DATA_MODEL.md](docs/DATA_MODEL.md), [DEPLOYMENT.md](docs/DEPLOYMENT.md), [HANDOVER.md](docs/HANDOVER.md)
+
+## Quick Local Development (Against Firebase Emulators)
+
+### Prerequisites
+- Python 3.12+ (tested on 3.14)
+- Node.js 20+ & npm
+- Java JDK 17+ (for Firebase Firestore Emulator)
+
+### 1. Environment Files
+Copy the example env files (never commit real `.env` files):
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Install Dependencies
+```powershell
+# Backend
+python -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+# Frontend
+npm --prefix frontend install
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Firebase Emulator & Rules Testing Tools
+npm --prefix firebase install
+```
 
-## Learn More
+### 3. Run Local Stack (3 Terminals)
+**Terminal 1 — Firebase Auth & Firestore Emulators:**
+```powershell
+.\firebase\node_modules\.bin\firebase.cmd --config firebase\firebase.json --project marketflow-demo emulators:start --only auth,firestore
+```
+**Terminal 2 — Seed & Backend API:**
+```powershell
+$env:FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
+$env:FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"
+backend\.venv\Scripts\python.exe backend\scripts\seed_instruments.py
+backend\.venv\Scripts\python.exe backend\scripts\create_demo_user.py
+backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+**Terminal 3 — Frontend Vite Dev Server:**
+```powershell
+npm --prefix frontend run dev
+```
+Open `http://localhost:5173`.
 
-To learn more about Next.js, take a look at the following resources:
+## Running Automated Tests
+```powershell
+# Frontend unit tests + build
+npm --prefix frontend run test
+npm --prefix frontend run build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Backend + Firestore Rules tests against Emulators
+.\firebase\node_modules\.bin\firebase.cmd --config firebase\firebase.json --project marketflow-demo emulators:exec --only auth,firestore "npm --prefix firebase run test:rules && backend\.venv\Scripts\python.exe -m pytest -c backend\pytest.ini backend\tests -v"
+```

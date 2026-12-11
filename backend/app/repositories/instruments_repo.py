@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from google.cloud import firestore
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 from app.core.errors import AppError
 from app.core.quota import quota_tracker
@@ -25,7 +26,7 @@ def list_instruments(include_inactive: bool = False) -> List[Dict[str, Any]]:
     db = get_firestore_client()
     query = db.collection("instruments")
     if not include_inactive:
-        query = query.where("is_active", "==", True)
+        query = query.where(filter=FieldFilter("is_active", "==", True))
     docs = list(query.stream())
     quota_tracker.record_read(max(1, len(docs)))
     items = []
