@@ -6,10 +6,15 @@ import { Card, ToastProvider } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { apiClient } from "@/lib/api";
 import { AdminPage } from "@/pages/AdminPage";
+import { DashboardPage } from "@/pages/DashboardPage";
 import { EventDetailPage } from "@/pages/EventDetailPage";
 import { EventsPage } from "@/pages/EventsPage";
+import { ImpactExplorerPage } from "@/pages/ImpactExplorerPage";
+import { JournalPage } from "@/pages/JournalPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { ReplayPage } from "@/pages/ReplayPage";
+import { SettingsPage } from "@/pages/SettingsPage";
 
 function PlaceholderPage({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -133,10 +138,7 @@ function AppRoutes() {
               breadcrumbs={[{ label: "Home", to: "/" }, { label: "Impact Explorer" }]}
               asOfDate={asOfDate}
             >
-              <PlaceholderPage
-                title="Event Impact Explorer"
-                subtitle="Module 4 quantitative event study"
-              />
+              <ImpactExplorerPage />
             </AuthenticatedShell>
           }
         />
@@ -148,10 +150,7 @@ function AppRoutes() {
               breadcrumbs={[{ label: "Home", to: "/" }, { label: "Historical Replay" }]}
               asOfDate={asOfDate}
             >
-              <PlaceholderPage
-                title="Historical Replay"
-                subtitle="Module 5 bar-by-bar paper trading simulator"
-              />
+              <ReplayPage />
             </AuthenticatedShell>
           }
         />

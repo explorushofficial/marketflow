@@ -4,8 +4,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
+from app.api.dashboard import router as dashboard_router
 from app.api.events import router as events_router
+from app.api.impact import router as impact_router
 from app.api.instruments import router as instruments_router
+from app.api.journal import router as journal_router
+from app.api.replay import router as replay_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, request_logging_middleware
@@ -34,8 +38,12 @@ def create_app() -> FastAPI:
     app.middleware("http")(request_logging_middleware)
     register_exception_handlers(app)
     app.include_router(auth_router)
+    app.include_router(dashboard_router)
     app.include_router(instruments_router)
     app.include_router(events_router)
+    app.include_router(impact_router)
+    app.include_router(replay_router)
+    app.include_router(journal_router)
     app.include_router(admin_router)
 
     @app.get("/health", tags=["health"])
