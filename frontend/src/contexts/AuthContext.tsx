@@ -4,14 +4,17 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
   type User as FirebaseUser,
 } from "firebase/auth";
 import { apiClient, ApiError } from "@/lib/api";
@@ -35,6 +38,7 @@ interface AuthContextValue {
   sessionNotice: string | null;
   isWakingUp: boolean;
   login: (email: string, password: string) => Promise<void>;
+  signup: (email: string, password: string, displayName: string) => Promise<void>;
   logout: (notice?: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
   requestPasswordReset: (email: string) => Promise<void>;
@@ -51,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState<string | null>(null);
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [isWakingUp, setIsWakingUp] = useState<boolean>(false);
+  const isSigningUpRef = useRef<boolean>(false);
 
   const logout = useCallback(
     async (notice?: string) => {
@@ -90,6 +95,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
+      if (isSigningUpRef.current) {
+        return;
+      }
       if (!user) {
         setProfile(null);
         setLoading(false);
@@ -124,6 +132,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [auth]
   );
 
+  const signup = useCallback(
+    async (email: string, password: string, displayName: string) => {
+      setSessionNotice(null);
+      setAuthError(null);
+      isSigningUpRef.current = true;
+      setLoading(true);
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        const trimmedName = displayName.trim();
+        if (trimmedName) {
+          await updateProfile(cred.user, { displayName: trimmedName });
+          await cred.user.getIdToken(true);
+        }
+        const created = await apiClient.request<UserProfile>("/api/auth/bootstrap", {
+          method: "POST",
+          body: {},
+        });
+        if (trimmedName && created.display_name !== trimmedName) {
+          const updated = await apiClient.request<UserProfile>("/api/auth/me", {
+            method: "PATCH",
+            body: { display_name: trimmedName },
+          });
+          setProfile(updated);
+        } else {
+          setProfile(created);
+        }
+        setFirebaseUser(cred.user);
+      } finally {
+        isSigningUpRef.current = false;
+        setLoading(false);
+      }
+    },
+    [auth]
+  );
+
   const refreshProfile = useCallback(async () => {
     if (!auth.currentUser) return;
     const me = await apiClient.request<UserProfile>("/api/auth/me");
@@ -152,6 +195,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sessionNotice,
         isWakingUp,
         login,
+        signup,
         logout,
         refreshProfile,
         requestPasswordReset,

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { Lock, Mail, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button, Card, Input } from "@/components/ui";
@@ -149,7 +149,9 @@ export function LoginPage() {
                 <Mail className="h-3 w-3" />
                 Reset password
               </button>
-              <span className="text-ink-muted">Firebase Email/Password Auth</span>
+              <Link to="/signup" className="font-medium text-accent hover:underline">
+                Create account
+              </Link>
             </div>
           </form>
         </Card>

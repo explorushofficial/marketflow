@@ -15,6 +15,7 @@ import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ReplayPage } from "@/pages/ReplayPage";
 import { SettingsPage } from "@/pages/SettingsPage";
+import { SignUpPage } from "@/pages/SignUpPage";
 
 function AuthenticatedShell({
   title,
@@ -80,6 +81,7 @@ function AppRoutes() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
         <Route
           path="/"
           element={
