@@ -10,6 +10,8 @@ import firebase_admin
 from fastapi import Depends, Header
 from firebase_admin import auth as fb_auth
 from firebase_admin import credentials, firestore
+from google.auth.credentials import AnonymousCredentials
+from google.cloud import firestore as gcloud_firestore
 
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -59,9 +61,27 @@ def init_firebase_app() -> firebase_admin.App:
     return firebase_admin.initialize_app(options=options)
 
 
-def get_firestore_client() -> firestore.Client:
+_firestore_client: Optional[gcloud_firestore.Client] = None
+
+
+def get_firestore_client() -> gcloud_firestore.Client:
+    global _firestore_client
     init_firebase_app()
-    return firestore.client()
+    if _firestore_client is not None:
+        return _firestore_client
+    settings = get_settings()
+    if (
+        os.environ.get("FIRESTORE_EMULATOR_HOST")
+        and not settings.firebase_service_account_json
+        and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
+    ):
+        _firestore_client = gcloud_firestore.Client(
+            project=settings.firebase_project_id,
+            credentials=AnonymousCredentials(),
+        )
+        return _firestore_client
+    _firestore_client = firestore.client()
+    return _firestore_client
 
 
 def _extract_bearer_token(authorization: Optional[str]) -> str:

@@ -6,6 +6,10 @@ class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class OutputModel(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+
 class UserProfile(StrictModel):
     uid: str
     email: str

@@ -1,8 +1,13 @@
+import { useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card, ToastProvider } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { apiClient } from "@/lib/api";
+import { AdminPage } from "@/pages/AdminPage";
+import { EventDetailPage } from "@/pages/EventDetailPage";
+import { EventsPage } from "@/pages/EventsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 
@@ -20,11 +25,13 @@ function AuthenticatedShell({
   title,
   breadcrumbs,
   requireAdmin = false,
+  asOfDate,
   children,
 }: {
   title: string;
   breadcrumbs: { label: string; to?: string }[];
   requireAdmin?: boolean;
+  asOfDate: string | null;
   children: React.ReactNode;
 }) {
   const { profile, isWakingUp, logout } = useAuth();
@@ -44,7 +51,7 @@ function AuthenticatedShell({
               }
             : null
         }
-        asOfDate={null}
+        asOfDate={asOfDate}
         isWakingUp={isWakingUp}
         onLogout={() => {
           void logout();
@@ -56,115 +63,149 @@ function AuthenticatedShell({
   );
 }
 
+function AppRoutes() {
+  const { profile } = useAuth();
+  const [asOfDate, setAsOfDate] = useState<string | null>(null);
+
+  const refreshStats = useCallback(async () => {
+    if (!profile) return;
+    try {
+      const stats = await apiClient.request<{ as_of_date?: string | null }>("/api/meta/stats");
+      setAsOfDate(stats.as_of_date ?? null);
+    } catch {
+      // Non-fatal header indicator
+    }
+  }, [profile]);
+
+  useEffect(() => {
+    void refreshStats();
+  }, [refreshStats]);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          path="/"
+          element={
+            <AuthenticatedShell
+              title="Dashboard"
+              breadcrumbs={[{ label: "Dashboard" }]}
+              asOfDate={asOfDate}
+            >
+              <PlaceholderPage title="Dashboard" subtitle="Module 2 overview" />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/events"
+          element={
+            <AuthenticatedShell
+              title="Event Library"
+              breadcrumbs={[{ label: "Home", to: "/" }, { label: "Event Library" }]}
+              asOfDate={asOfDate}
+            >
+              <EventsPage />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/events/:eventId"
+          element={
+            <AuthenticatedShell
+              title="Event Details"
+              breadcrumbs={[
+                { label: "Home", to: "/" },
+                { label: "Event Library", to: "/events" },
+                { label: "Details" },
+              ]}
+              asOfDate={asOfDate}
+            >
+              <EventDetailPage />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/impact"
+          element={
+            <AuthenticatedShell
+              title="Event Impact Explorer"
+              breadcrumbs={[{ label: "Home", to: "/" }, { label: "Impact Explorer" }]}
+              asOfDate={asOfDate}
+            >
+              <PlaceholderPage
+                title="Event Impact Explorer"
+                subtitle="Module 4 quantitative event study"
+              />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/replay"
+          element={
+            <AuthenticatedShell
+              title="Historical Replay"
+              breadcrumbs={[{ label: "Home", to: "/" }, { label: "Historical Replay" }]}
+              asOfDate={asOfDate}
+            >
+              <PlaceholderPage
+                title="Historical Replay"
+                subtitle="Module 5 bar-by-bar paper trading simulator"
+              />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/journal"
+          element={
+            <AuthenticatedShell
+              title="Decision Journal"
+              breadcrumbs={[{ label: "Home", to: "/" }, { label: "Decision Journal" }]}
+              asOfDate={asOfDate}
+            >
+              <PlaceholderPage
+                title="Decision Journal"
+                subtitle="Module 6 pre/post-replay reflections"
+              />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <AuthenticatedShell
+              title="Data Administration"
+              breadcrumbs={[{ label: "Home", to: "/" }, { label: "Data Administration" }]}
+              requireAdmin
+              asOfDate={asOfDate}
+            >
+              <AdminPage onDataChanged={() => void refreshStats()} />
+            </AuthenticatedShell>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <AuthenticatedShell
+              title="Settings & Profile"
+              breadcrumbs={[{ label: "Home", to: "/" }, { label: "Settings" }]}
+              asOfDate={asOfDate}
+            >
+              <PlaceholderPage title="Settings" subtitle="Module 8 profile & methodology" />
+            </AuthenticatedShell>
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
 export function App() {
   return (
     <ToastProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              path="/"
-              element={
-                <AuthenticatedShell
-                  title="Dashboard"
-                  breadcrumbs={[{ label: "Dashboard" }]}
-                >
-                  <PlaceholderPage
-                    title="Dashboard"
-                    subtitle="Module 2 overview"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route
-              path="/events"
-              element={
-                <AuthenticatedShell
-                  title="Event Library"
-                  breadcrumbs={[{ label: "Home", to: "/" }, { label: "Event Library" }]}
-                >
-                  <PlaceholderPage
-                    title="Event Library"
-                    subtitle="Module 3 published macro & corporate events"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route
-              path="/impact"
-              element={
-                <AuthenticatedShell
-                  title="Event Impact Explorer"
-                  breadcrumbs={[{ label: "Home", to: "/" }, { label: "Impact Explorer" }]}
-                >
-                  <PlaceholderPage
-                    title="Event Impact Explorer"
-                    subtitle="Module 4 quantitative event study"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route
-              path="/replay"
-              element={
-                <AuthenticatedShell
-                  title="Historical Replay"
-                  breadcrumbs={[{ label: "Home", to: "/" }, { label: "Historical Replay" }]}
-                >
-                  <PlaceholderPage
-                    title="Historical Replay"
-                    subtitle="Module 5 bar-by-bar paper trading simulator"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route
-              path="/journal"
-              element={
-                <AuthenticatedShell
-                  title="Decision Journal"
-                  breadcrumbs={[{ label: "Home", to: "/" }, { label: "Decision Journal" }]}
-                >
-                  <PlaceholderPage
-                    title="Decision Journal"
-                    subtitle="Module 6 pre/post-replay reflections"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route
-              path="/admin"
-              element={
-                <AuthenticatedShell
-                  title="Data Administration"
-                  breadcrumbs={[{ label: "Home", to: "/" }, { label: "Data Administration" }]}
-                  requireAdmin
-                >
-                  <PlaceholderPage
-                    title="Data Administration"
-                    subtitle="Module 7 CSV import, instruments & events editorial workflow"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <AuthenticatedShell
-                  title="Settings & Profile"
-                  breadcrumbs={[{ label: "Home", to: "/" }, { label: "Settings" }]}
-                >
-                  <PlaceholderPage
-                    title="Settings"
-                    subtitle="Module 8 profile & methodology"
-                  />
-                </AuthenticatedShell>
-              }
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </BrowserRouter>
+        <AppRoutes />
       </AuthProvider>
     </ToastProvider>
   );
