@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { BookOpen, Edit3, ExternalLink, Plus, Trash2 } from "lucide-react";
+import { BookOpen, Download, Edit3, ExternalLink, FileText, Plus, Trash2 } from "lucide-react";
 import {
   Badge,
   Button,
@@ -14,6 +14,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { apiClient, ApiError } from "@/lib/api";
+import { downloadCsv, exportPdfReport } from "@/lib/export";
 import { formatDateISO, formatINR } from "@/lib/format";
 import type { EventRecord } from "./EventsPage";
 
@@ -267,10 +268,79 @@ export function JournalPage() {
         title="Decision Journal"
         subtitle="Record pre-trade hypotheses, risk notes, and post-replay reflections (max 5,000 chars per field)."
         actions={
-          <Button size="sm" variant="primary" onClick={openNewModal}>
-            <Plus className="h-3.5 w-3.5" />
-            New Journal Entry
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={entries.length === 0}
+              onClick={() => {
+                downloadCsv(
+                  `decision_journal_${new Date().toISOString().slice(0, 10)}.csv`,
+                  [
+                    "Title",
+                    "Instrument",
+                    "Hypothesis",
+                    "Expected Outcome",
+                    "Reason for Decision",
+                    "Risk Note",
+                    "Actual Observation",
+                    "Comparison with Expectation",
+                    "Lessons Learned",
+                    "Alternative Actions",
+                    "Created At",
+                  ],
+                  entries.map((e) => [
+                    e.title,
+                    e.instrument_symbol,
+                    e.hypothesis,
+                    e.expected_outcome,
+                    e.reason_for_decision,
+                    e.risk_note,
+                    e.actual_observation,
+                    e.comparison_with_expectation,
+                    e.lessons_learned,
+                    e.alternative_actions,
+                    e.created_at,
+                  ])
+                );
+              }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={entries.length === 0}
+              onClick={() => {
+                exportPdfReport(
+                  "Decision Journal Report",
+                  `Exported ${entries.length} investment hypothesis & reflection entries`,
+                  entries.map((e) => ({
+                    heading: `${e.title}${e.instrument_symbol ? ` (${e.instrument_symbol})` : ""}`,
+                    pairs: [
+                      { label: "Created", value: formatDateISO(e.created_at) },
+                      { label: "Instrument", value: e.instrument_symbol || "—" },
+                      { label: "Replay Session", value: e.replay_session_id || "—" },
+                    ],
+                    paragraphs: [
+                      `Hypothesis: ${e.hypothesis}`,
+                      `Expected Outcome: ${e.expected_outcome}`,
+                      e.actual_observation ? `Actual Observation: ${e.actual_observation}` : "",
+                      e.lessons_learned ? `Lessons Learned: ${e.lessons_learned}` : "",
+                    ].filter(Boolean),
+                  }))
+                );
+              }}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Export PDF
+            </Button>
+            <Button size="sm" variant="primary" onClick={openNewModal}>
+              <Plus className="h-3.5 w-3.5" />
+              New Journal Entry
+            </Button>
+          </div>
         }
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

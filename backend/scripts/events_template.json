@@ -1,102 +1,122 @@
 [
   {
-    "title": "[TEMPLATE] RBI Monetary Policy Committee (MPC) Rate Decision — Feb 2024",
-    "category": "monetary_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified summary of the RBI MPC policy statement, repo rate decision, and stance from rbi.org.in.",
-    "event_date": "2024-02-08",
-    "event_time_ist": "10:00",
-    "related_symbols": ["NIFTY 50", "NIFTY BANK", "HDFCBANK", "ICICIBANK", "SBIN"],
-    "source_name": "Reserve Bank of India (Template)",
-    "source_url": ""
+    "title": "COVID-19 Nationwide Lockdown & Nifty 50 Lower Circuit Crash",
+    "category": "macro",
+    "description": "Indian benchmark indices hit a 10% lower circuit in morning trade and closed down nearly 13% as nationwide COVID-19 lockdown restrictions were announced, triggering broad-based risk-off selling across banking, energy, and industrials.",
+    "event_date": "2020-03-23",
+    "event_time_ist": "09:15",
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "RELIANCE", "HDFCBANK", "ICICIBANK", "SBIN", "LT"],
+    "source_name": "NSE India / Press Information Bureau (PIB)",
+    "source_url": "https://www.pib.gov.in"
   },
   {
-    "title": "[TEMPLATE] Lok Sabha General Election Result Day — Jun 2024",
+    "title": "India COVID-19 Vaccine Approval & Economic Reopening Rally",
+    "category": "macro",
+    "description": "The Drugs Controller General of India (DCGI) granted restricted emergency approval to Covishield and Covaxin, lifting investor confidence in domestic economic normalization across banking, IT, and consumer staples.",
+    "event_date": "2021-01-04",
+    "event_time_ist": "09:15",
+    "related_symbols": ["NIFTY 50", "RELIANCE", "HDFCBANK", "TCS", "HINDUNILVR"],
+    "source_name": "Press Information Bureau (PIB)",
+    "source_url": "https://www.pib.gov.in"
+  },
+  {
+    "title": "Union Budget 2021-22 Capex Expansion & Growth Push",
+    "category": "fiscal_policy",
+    "description": "The Government of India unveiled a sharp increase in capital expenditure, healthcare allocation, and infrastructure spending alongside asset monetization plans in Union Budget 2021-22, sparking a strong multi-session rally led by financials and engineering stocks.",
+    "event_date": "2021-02-01",
+    "event_time_ist": "11:00",
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "LT", "SBIN", "ICICIBANK", "HDFCBANK"],
+    "source_name": "Ministry of Finance / India Budget (2021-22 Speech)",
+    "source_url": "https://www.indiabudget.gov.in/doc/Budget_Speech.pdf"
+  },
+  {
+    "title": "Russia–Ukraine War Escalation & Crude Oil Spike Selloff",
+    "category": "macro",
+    "description": "Global equity markets sold off sharply and Brent crude surged past USD 100/barrel following the onset of full-scale military conflict in Ukraine, weighing heavily on Indian import-sensitive sectors and broader index sentiment.",
+    "event_date": "2022-02-24",
+    "event_time_ist": "09:15",
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "RELIANCE", "HDFCBANK", "ITC", "LT"],
+    "source_name": "NSE India Market Archives",
+    "source_url": "https://www.nseindia.com"
+  },
+  {
+    "title": "Hindenburg Report & Financial Contagion Volatility",
+    "category": "regulatory",
+    "description": "A short-seller report on a major Indian conglomerate triggered sharp volatility across banking and infrastructure counters, prompting heightened scrutiny of lender exposures and corporate governance disclosures.",
+    "event_date": "2023-01-25",
+    "event_time_ist": "09:15",
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "SBIN", "ICICIBANK", "HDFCBANK", "KOTAKBANK"],
+    "source_name": "SEBI / NSE India",
+    "source_url": "https://www.sebi.gov.in"
+  },
+  {
+    "title": "TCS Q4 FY24 Earnings & Cautious Global IT Demand Guidance",
+    "category": "earnings",
+    "description": "Tata Consultancy Services reported resilient operating margins and strong total contract value (TCV) for Q4 FY24, while management flagged near-term discretionary tech spending caution in North America, resulting in mixed sector performance.",
+    "event_date": "2024-04-12",
+    "event_time_ist": "16:30",
+    "related_symbols": ["NIFTY IT", "TCS", "INFY", "WIPRO"],
+    "source_name": "NSE Corporate Announcements",
+    "source_url": "https://www.nseindia.com"
+  },
+  {
+    "title": "Lok Sabha General Election 2024 Result Day Volatility",
     "category": "election",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified summary of the Election Commission of India counting-day announcement from results.eci.gov.in.",
+    "description": "Indian equities experienced one of their sharpest single-day swings as vote-counting trends indicated a coalition mandate rather than a single-party majority, before stabilizing over subsequent sessions.",
     "event_date": "2024-06-04",
     "event_time_ist": "09:15",
-    "related_symbols": ["NIFTY 50", "RELIANCE", "SBIN", "LT"],
-    "source_name": "Election Commission of India (Template)",
-    "source_url": ""
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "RELIANCE", "SBIN", "LT", "BHARTIARTL"],
+    "source_name": "Election Commission of India",
+    "source_url": "https://results.eci.gov.in"
   },
   {
-    "title": "[TEMPLATE] Union Budget 2024-25 Presentation — Jul 2024",
+    "title": "Union Budget 2024-25 Fiscal Consolidation & Capital Gains Tax Revision",
     "category": "fiscal_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified fiscal deficit target, capex allocation, and tax policy highlights from indiabudget.gov.in / PIB.",
+    "description": "The full-year Union Budget 2024-25 lowered the FY25 fiscal deficit target to 4.9% of GDP while raising STCG and LTCG equity tax rates and STT on derivatives, producing a mixed, range-bound market reaction.",
     "event_date": "2024-07-23",
     "event_time_ist": "11:00",
-    "related_symbols": ["NIFTY 50", "LT", "ITC", "SBIN"],
-    "source_name": "Ministry of Finance / PIB (Template)",
-    "source_url": ""
+    "related_symbols": ["NIFTY 50", "LT", "ITC", "HINDUNILVR", "SBIN"],
+    "source_name": "Ministry of Finance / India Budget (2024-25 Speech)",
+    "source_url": "https://www.indiabudget.gov.in/doc/budget2024-25/speech/speech.pdf"
   },
   {
-    "title": "[TEMPLATE] RBI Monetary Policy Committee (MPC) Decision — Oct 2024",
+    "title": "SEBI Equity Derivatives Framework Strengthening Circular",
+    "category": "regulatory",
+    "description": "SEBI issued Circular No. SEBI/HO/MRD/TPD-1/P/CIR/2024/132 ('Measures to Strengthen Equity Index Derivatives Framework for Increased Investor Protection and Market Stability'), introducing rationalized weekly expiries, higher contract sizes, additional expiry-day ELM, and upfront option premium collection.",
+    "event_date": "2024-10-01",
+    "event_time_ist": "17:00",
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "HDFCBANK", "ICICIBANK", "KOTAKBANK"],
+    "source_name": "SEBI Circular SEBI/HO/MRD/TPD-1/P/CIR/2024/132",
+    "source_url": "https://www.sebi.gov.in"
+  },
+  {
+    "title": "RBI MPC Rate Hold at 6.50% with Stance Shift to Neutral",
     "category": "monetary_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified RBI MPC stance and policy rate announcement from rbi.org.in.",
+    "description": "The RBI Monetary Policy Committee kept the policy repo rate unchanged at 6.50% (SDF at 6.25%, MSF/Bank Rate at 6.75%) while shifting its monetary policy stance from 'withdrawal of accommodation' to 'neutral'.",
     "event_date": "2024-10-09",
     "event_time_ist": "10:00",
-    "related_symbols": ["NIFTY 50", "NIFTY BANK", "HDFCBANK", "ICICIBANK"],
-    "source_name": "Reserve Bank of India (Template)",
-    "source_url": ""
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "HDFCBANK", "ICICIBANK", "KOTAKBANK", "SBIN"],
+    "source_name": "Reserve Bank of India (RBI MPC Statement, Oct 9, 2024)",
+    "source_url": "https://www.rbi.org.in"
   },
   {
-    "title": "[TEMPLATE] Union Budget 2025-26 Presentation — Feb 2025",
+    "title": "Union Budget 2025-26 Personal Tax Relief & Capex Continuity",
     "category": "fiscal_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified Union Budget 2025-26 highlights from indiabudget.gov.in / PIB (note Saturday/after-hours timing for anchor trading date).",
+    "description": "The Union Budget 2025-26 raised the zero-tax income threshold under the new regime to boost household consumption while maintaining public infrastructure capex, supporting consumer staples and broad domestic cyclicals.",
     "event_date": "2025-02-01",
     "event_time_ist": "11:00",
-    "related_symbols": ["NIFTY 50", "LT", "ITC", "RELIANCE"],
-    "source_name": "Ministry of Finance / PIB (Template)",
-    "source_url": ""
+    "related_symbols": ["NIFTY 50", "ITC", "HINDUNILVR", "LT", "RELIANCE", "BHARTIARTL"],
+    "source_name": "Ministry of Finance / India Budget (2025-26 Speech)",
+    "source_url": "https://www.indiabudget.gov.in/doc/budget2025-26/speech/speech.pdf"
   },
   {
-    "title": "[TEMPLATE] RBI Monetary Policy Committee (MPC) Decision — Feb 2025",
+    "title": "RBI MPC Repo Rate Cut by 25 bps to 6.25% (First Cut in Five Years)",
     "category": "monetary_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified RBI MPC policy rate announcement from rbi.org.in.",
+    "description": "The RBI Monetary Policy Committee unanimously voted to reduce the policy repo rate by 25 basis points from 6.50% to 6.25% (SDF 6.00%, MSF/Bank Rate 6.50%) while maintaining a neutral stance, marking its first rate cut in nearly five years.",
     "event_date": "2025-02-07",
     "event_time_ist": "10:00",
-    "related_symbols": ["NIFTY 50", "NIFTY BANK", "HDFCBANK", "SBIN"],
-    "source_name": "Reserve Bank of India (Template)",
-    "source_url": ""
-  },
-  {
-    "title": "[TEMPLATE] Corporate Q4 FY25 Earnings Release Placeholder — Apr 2025",
-    "category": "earnings",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified NSE/BSE exchange filing details and announcement timestamp for IT or Energy sector earnings.",
-    "event_date": "2025-04-17",
-    "event_time_ist": "16:30",
-    "related_symbols": ["INFY", "TCS", "NIFTY IT"],
-    "source_name": "NSE Corporate Announcements (Template)",
-    "source_url": ""
-  },
-  {
-    "title": "[TEMPLATE] RBI Monetary Policy Committee (MPC) Decision — Jun 2025",
-    "category": "monetary_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified RBI MPC announcement from rbi.org.in.",
-    "event_date": "2025-06-06",
-    "event_time_ist": "10:00",
-    "related_symbols": ["NIFTY 50", "NIFTY BANK", "ICICIBANK"],
-    "source_name": "Reserve Bank of India (Template)",
-    "source_url": ""
-  },
-  {
-    "title": "[TEMPLATE] SEBI Regulatory Circular Placeholder — 2025",
-    "category": "regulatory",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified SEBI circular title, date, and official sebi.gov.in URL.",
-    "event_date": "2025-09-15",
-    "event_time_ist": "17:00",
-    "related_symbols": ["NIFTY 50", "HDFCBANK", "ICICIBANK"],
-    "source_name": "SEBI (Template)",
-    "source_url": ""
-  },
-  {
-    "title": "[TEMPLATE] Union Budget 2026-27 Presentation — Feb 2026",
-    "category": "fiscal_policy",
-    "description": "[TEMPLATE - ADMIN MUST VERIFY FROM AUTHORITATIVE SOURCE BEFORE PUBLISHING] Replace with verified Union Budget 2026-27 announcement from indiabudget.gov.in / PIB.",
-    "event_date": "2026-02-01",
-    "event_time_ist": "11:00",
-    "related_symbols": ["NIFTY 50", "LT", "RELIANCE", "SBIN"],
-    "source_name": "Ministry of Finance / PIB (Template)",
-    "source_url": ""
+    "related_symbols": ["NIFTY 50", "NIFTY BANK", "HDFCBANK", "ICICIBANK", "SBIN", "KOTAKBANK"],
+    "source_name": "Reserve Bank of India (RBI MPC Statement, Feb 7, 2025)",
+    "source_url": "https://www.rbi.org.in"
   }
 ]

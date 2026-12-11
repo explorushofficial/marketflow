@@ -4,6 +4,8 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Download,
+  FileText,
   Flag,
   Pause,
   Play,
@@ -27,6 +29,7 @@ import {
   type Column,
 } from "@/components/ui";
 import { apiClient, ApiError } from "@/lib/api";
+import { downloadCsv, exportPdfReport } from "@/lib/export";
 import {
   buildEquityCurveOption,
   buildReplayCandlestickOption,
@@ -790,7 +793,100 @@ export function ReplayPage() {
             </div>
           </div>
 
-          <Card title="Orders &amp; Trade History">
+          <Card
+            title="Orders &amp; Trade History"
+            actions={
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={activeState.orders.length === 0}
+                  onClick={() => {
+                    downloadCsv(
+                      `replay_trades_${activeState.session.symbol}_${activeState.session.start_date}.csv`,
+                      [
+                        "Submitted Date",
+                        "Side",
+                        "Quantity",
+                        "Status",
+                        "Executed Date",
+                        "Execution Price (INR)",
+                        "Realised P&L (INR)",
+                        "Rejection Reason",
+                      ],
+                      activeState.orders.map((o) => [
+                        o.submitted_visible_date,
+                        o.side,
+                        o.quantity,
+                        o.status,
+                        o.executed_date,
+                        o.execution_price,
+                        o.realised_pnl,
+                        o.rejection_reason,
+                      ])
+                    );
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export Trades CSV
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={activeState.equity_curve.length === 0}
+                  onClick={() => {
+                    downloadCsv(
+                      `replay_equity_${activeState.session.symbol}_${activeState.session.start_date}.csv`,
+                      ["Date", "Total Equity (INR)"],
+                      activeState.equity_curve.map((pt) => [pt.date, pt.equity])
+                    );
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export Equity CSV
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    exportPdfReport(
+                      `Historical Replay Report: ${activeState.session.symbol}`,
+                      `Start ${activeState.session.start_date} • Visible ${activeState.session.current_visible_date} • Status: ${activeState.session.status}`,
+                      [
+                        {
+                          heading: "Portfolio Summary",
+                          pairs: [
+                            { label: "Starting Capital", value: formatINR(activeState.portfolio.starting_capital) },
+                            { label: "Total Equity", value: formatINR(activeState.portfolio.total_equity) },
+                            { label: "Cash", value: formatINR(activeState.portfolio.cash) },
+                            { label: "Holdings", value: `${formatIndianNumber(activeState.portfolio.held_qty)} sh` },
+                            { label: "Gross P&L", value: `${formatINR(activeState.portfolio.gross_pnl)} (${activeState.portfolio.gross_return_pct.toFixed(2)}%)` },
+                            { label: "Max Drawdown", value: `${activeState.portfolio.max_drawdown_pct.toFixed(2)}%` },
+                          ],
+                        },
+                        {
+                          heading: "Orders & Trade History",
+                          headers: ["Submitted", "Side", "Qty", "Status", "Exec Date", "Exec Price", "Realised P&L"],
+                          rows: activeState.orders.map((o) => [
+                            o.submitted_visible_date,
+                            o.side,
+                            o.quantity,
+                            o.status,
+                            o.executed_date ?? "—",
+                            o.execution_price !== null ? formatINR(o.execution_price) : "—",
+                            o.realised_pnl !== null ? formatINR(o.realised_pnl) : o.rejection_reason || "—",
+                          ]),
+                        },
+                      ]
+                    );
+                  }}
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  Export PDF
+                </Button>
+              </div>
+            }
+          >
             {activeState.orders.length === 0 ? (
               <EmptyState
                 title="No orders submitted"

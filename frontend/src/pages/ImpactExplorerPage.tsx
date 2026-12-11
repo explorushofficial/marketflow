@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ExternalLink, Info } from "lucide-react";
+import { AlertTriangle, Download, ExternalLink, FileText, Info } from "lucide-react";
 import {
   Badge,
+  Button,
   Card,
   ChartContainer,
   EmptyState,
@@ -12,6 +13,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { apiClient, ApiError } from "@/lib/api";
+import { downloadCsv, exportPdfReport } from "@/lib/export";
 import {
   buildAbnormalReturnOption,
   buildDailyReturnsOption,
@@ -317,6 +319,102 @@ export function ImpactExplorerPage() {
       <Card
         title="Event Study Parameters"
         subtitle="Select a published event, stock, benchmark with coverage, and trading-session window [-N, +N]."
+        actions={
+          impact ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  const rows = impact.series.dates.map((d, idx) => [
+                    d,
+                    impact.series.day_offsets[idx],
+                    impact.series.prices[idx],
+                    impact.series.indexed_stock[idx],
+                    impact.series.indexed_benchmark[idx],
+                    impact.series.stock_returns[idx],
+                    impact.series.benchmark_returns[idx],
+                    impact.series.abnormal_returns[idx],
+                    impact.series.cumulative_ar[idx],
+                    impact.series.volumes[idx],
+                  ]);
+                  downloadCsv(
+                    `impact_${impact.stock.symbol}_vs_${impact.benchmark.symbol}_${impact.event.effective_anchor_date}.csv`,
+                    [
+                      "Date",
+                      "Day Offset",
+                      `${impact.stock.symbol} Close`,
+                      `${impact.stock.symbol} Indexed`,
+                      `${impact.benchmark.symbol} Indexed`,
+                      `${impact.stock.symbol} Return (%)`,
+                      `${impact.benchmark.symbol} Return (%)`,
+                      "Abnormal Return (%)",
+                      "Cumulative AR (%)",
+                      "Volume",
+                    ],
+                    rows
+                  );
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  exportPdfReport(
+                    `Event Impact Report: ${impact.stock.symbol} vs ${impact.benchmark.symbol}`,
+                    `${impact.event.title} (${impact.event.event_date})`,
+                    [
+                      {
+                        heading: "Event & Study Parameters",
+                        pairs: [
+                          { label: "Event", value: impact.event.title },
+                          { label: "Event Date", value: impact.event.event_date },
+                          { label: "Day 0 (Anchor)", value: impact.event.effective_anchor_date },
+                          { label: "Stock", value: `${impact.stock.symbol} — ${impact.stock.name}` },
+                          { label: "Benchmark", value: `${impact.benchmark.symbol} — ${impact.benchmark.name}` },
+                          { label: "Window", value: `[-${impact.pre_sessions_count}, +${impact.post_sessions_count}]` },
+                        ],
+                      },
+                      {
+                        heading: "Summary Metrics",
+                        pairs: [
+                          { label: `${impact.stock.symbol} Cum. Return`, value: formatPercent(impact.metrics.stock_cumulative_return) },
+                          { label: `${impact.benchmark.symbol} Cum. Return`, value: formatPercent(impact.metrics.benchmark_cumulative_return) },
+                          { label: "Market-Adjusted CAR", value: formatPercent(impact.metrics.market_adjusted_car) },
+                          { label: "Day 0 Return", value: formatPercent(impact.metrics.day0_return) },
+                          { label: "Day 0 Abnormal Return", value: formatPercent(impact.metrics.day0_abnormal_return) },
+                          { label: "Relative Volume", value: formatRatio(impact.metrics.relative_volume) },
+                        ],
+                      },
+                      {
+                        heading: "Key Insights",
+                        paragraphs: impact.insights.map((ins) => `• ${ins.text}`),
+                      },
+                      {
+                        heading: "Daily Event-Window Series",
+                        headers: ["Date", "Offset", "Close", "Stock Ret %", "Bench Ret %", "CAR %"],
+                        rows: impact.series.dates.map((d, idx) => [
+                          d,
+                          impact.series.day_offsets[idx],
+                          impact.series.prices[idx] ?? "—",
+                          impact.series.stock_returns[idx] ?? "—",
+                          impact.series.benchmark_returns[idx] ?? "—",
+                          impact.series.cumulative_ar[idx] ?? "—",
+                        ]),
+                      },
+                    ]
+                  );
+                }}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Export PDF
+              </Button>
+            </div>
+          ) : undefined
+        }
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <Select
