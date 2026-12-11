@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
+from google.api_core.exceptions import FailedPrecondition
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 
@@ -138,13 +139,17 @@ def list_events(
 
     tokens = [t for t in (q or "").strip().lower().split() if t]
     if tokens:
-        # Bounded server-side scan for token matching over search_text
-        snaps = list(query.limit(200).stream())
+        try:
+            snaps = list(query.limit(200).stream())
+        except FailedPrecondition:
+            snaps = _fallback_events_stream(
+                db, editorial_status=editorial_status, category=category,
+                from_date=from_date, to_date=to_date, sort=sort, limit=200,
+            )
         quota_tracker.record_read(max(1, len(snaps)))
         matched = []
         for s in snaps:
-            d = s.to_dict() or {}
-            d["id"] = s.id
+            d = s if isinstance(s, dict) else {**(s.to_dict() or {}), "id": s.id}
             st = str(d.get("search_text") or "")
             if all(tok in st for tok in tokens):
                 matched.append(d)
@@ -159,23 +164,70 @@ def list_events(
         next_cursor = page[-1]["id"] if has_more and page else None
         return {"items": page, "next_cursor": next_cursor}
 
-    if cursor:
-        cursor_snap = db.collection("events").document(cursor).get()
-        quota_tracker.record_read()
-        if cursor_snap.exists:
-            query = query.start_after(cursor_snap)
+    try:
+        if cursor:
+            cursor_snap = db.collection("events").document(cursor).get()
+            quota_tracker.record_read()
+            if cursor_snap.exists:
+                query = query.start_after(cursor_snap)
 
-    snaps = list(query.limit(limit + 1).stream())
+        snaps = list(query.limit(limit + 1).stream())
+        quota_tracker.record_read(max(1, len(snaps)))
+        has_more = len(snaps) > limit
+        page_snaps = snaps[:limit]
+        items = []
+        for s in page_snaps:
+            d = s.to_dict() or {}
+            d["id"] = s.id
+            items.append(d)
+        next_cursor = items[-1]["id"] if has_more and items else None
+        return {"items": items, "next_cursor": next_cursor}
+    except FailedPrecondition:
+        all_items = _fallback_events_stream(
+            db, editorial_status=editorial_status, category=category,
+            from_date=from_date, to_date=to_date, sort=sort, limit=200,
+        )
+        start_idx = 0
+        if cursor:
+            for idx, item in enumerate(all_items):
+                if item["id"] == cursor:
+                    start_idx = idx + 1
+                    break
+        page = all_items[start_idx : start_idx + limit]
+        has_more = (start_idx + limit) < len(all_items)
+        next_cursor = page[-1]["id"] if has_more and page else None
+        return {"items": page, "next_cursor": next_cursor}
+
+
+def _fallback_events_stream(
+    db: firestore.Client,
+    *,
+    editorial_status: Optional[str],
+    category: Optional[str],
+    from_date: Optional[str],
+    to_date: Optional[str],
+    sort: str,
+    limit: int,
+) -> List[Dict[str, Any]]:
+    base = db.collection("events")
+    if editorial_status:
+        base = base.where(filter=FieldFilter("editorial_status", "==", editorial_status))
+    snaps = list(base.limit(limit).stream())
     quota_tracker.record_read(max(1, len(snaps)))
-    has_more = len(snaps) > limit
-    page_snaps = snaps[:limit]
-    items = []
-    for s in page_snaps:
+    items: List[Dict[str, Any]] = []
+    for s in snaps:
         d = s.to_dict() or {}
         d["id"] = s.id
+        if category and d.get("category") != category:
+            continue
+        ev_date = str(d.get("event_date", ""))
+        if from_date and ev_date < from_date:
+            continue
+        if to_date and ev_date > to_date:
+            continue
         items.append(d)
-    next_cursor = items[-1]["id"] if has_more and items else None
-    return {"items": items, "next_cursor": next_cursor}
+    items.sort(key=lambda x: str(x.get("event_date", "")), reverse=(sort != "date_asc"))
+    return items
 
 
 def list_published_events_in_anchor_range(
@@ -189,13 +241,24 @@ def list_published_events_in_anchor_range(
         .where(filter=FieldFilter("anchor_trading_date", "<=", end_date))
         .order_by("anchor_trading_date", direction=firestore.Query.ASCENDING)
     )
-    snaps = list(query.limit(50).stream())
+    try:
+        snaps = list(query.limit(50).stream())
+    except FailedPrecondition:
+        snaps = list(
+            db.collection("events")
+            .where(filter=FieldFilter("editorial_status", "==", "published"))
+            .limit(200)
+            .stream()
+        )
     quota_tracker.record_read(max(1, len(snaps)))
     results = []
     for s in snaps:
         if exclude_event_id and s.id == exclude_event_id:
             continue
         d = s.to_dict() or {}
-        d["id"] = s.id
-        results.append(d)
+        ad = str(d.get("anchor_trading_date", ""))
+        if start_date <= ad <= end_date:
+            d["id"] = s.id
+            results.append(d)
+    results.sort(key=lambda x: str(x.get("anchor_trading_date", "")))
     return results

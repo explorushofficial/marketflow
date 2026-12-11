@@ -27,6 +27,7 @@ def create_app() -> FastAPI:
         description="Educational event-driven Indian equity analysis and historical paper-trading simulator.",
     )
 
+    app.middleware("http")(request_logging_middleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -34,8 +35,6 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
     )
-
-    app.middleware("http")(request_logging_middleware)
     register_exception_handlers(app)
     app.include_router(auth_router)
     app.include_router(dashboard_router)

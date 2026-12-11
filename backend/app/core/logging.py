@@ -7,6 +7,9 @@ from datetime import datetime, timezone
 from typing import Callable
 
 from fastapi import Request, Response
+from fastapi.responses import JSONResponse
+
+from app.core.errors import error_payload
 
 request_id_ctx: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 user_id_ctx: contextvars.ContextVar[str] = contextvars.ContextVar("user_id", default="-")
@@ -61,7 +64,12 @@ async def request_logging_middleware(request: Request, call_next: Callable) -> R
     except Exception:
         duration_ms = round((time.perf_counter() - start) * 1000, 2)
         logger.exception(f"{request.method} {request.url.path} -> 500 ({duration_ms}ms)")
-        raise
+        resp = JSONResponse(
+            status_code=500,
+            content=error_payload("INTERNAL_ERROR", "An unexpected internal error occurred.", {}),
+        )
+        resp.headers["X-Request-ID"] = req_id
+        return resp
     finally:
         request_id_ctx.reset(token_req)
         user_id_ctx.reset(token_uid)

@@ -15,7 +15,7 @@ from google.cloud import firestore as gcloud_firestore
 
 from app.core.config import get_settings
 from app.core.errors import AppError
-from app.core.logging import user_id_ctx
+from app.core.logging import logger, user_id_ctx
 
 
 @dataclass(frozen=True)
@@ -53,8 +53,17 @@ def init_firebase_app() -> firebase_admin.App:
         cred = credentials.Certificate(info)
         return firebase_admin.initialize_app(cred, options=options)
 
-    if os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
-        cred = credentials.Certificate(os.environ["GOOGLE_APPLICATION_CREDENTIALS"])
+    creds_path = settings.google_application_credentials or os.environ.get(
+        "GOOGLE_APPLICATION_CREDENTIALS"
+    )
+    if creds_path:
+        resolved = creds_path
+        if not os.path.isabs(resolved):
+            from app.core.config import BACKEND_ROOT
+
+            resolved = str(BACKEND_ROOT / resolved)
+        os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = resolved
+        cred = credentials.Certificate(resolved)
         return firebase_admin.initialize_app(cred, options=options)
 
     # Works cleanly with Firebase Auth & Firestore Emulators (no service account file needed).
@@ -73,6 +82,7 @@ def get_firestore_client() -> gcloud_firestore.Client:
     if (
         os.environ.get("FIRESTORE_EMULATOR_HOST")
         and not settings.firebase_service_account_json
+        and not settings.google_application_credentials
         and not os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
     ):
         _firestore_client = gcloud_firestore.Client(
@@ -99,8 +109,9 @@ def verify_firebase_token(
     init_firebase_app()
     token = _extract_bearer_token(authorization)
     try:
-        decoded = fb_auth.verify_id_token(token, check_revoked=True)
-    except Exception:
+        decoded = fb_auth.verify_id_token(token, check_revoked=True, clock_skew_seconds=60)
+    except Exception as exc:
+        logger.warning(f"Token verification failed ({type(exc).__name__}): {exc}")
         raise AppError(
             "INVALID_TOKEN",
             "Authentication token is invalid, expired, or revoked.",

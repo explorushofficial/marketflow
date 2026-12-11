@@ -30,7 +30,15 @@ COLUMN_ALIASES: Dict[str, Tuple[str, ...]] = {
     "high": ("high", "high_price", "h", "highprice"),
     "low": ("low", "low_price", "l", "lowprice"),
     "close": ("close", "close_price", "c", "closeprice", "ltp"),
-    "volume": ("volume", "vol", "total_traded_quantity", "tottrdqty", "v", "qty"),
+    "volume": (
+        "volume",
+        "vol",
+        "total_traded_quantity",
+        "tottrdqty",
+        "shares_traded",
+        "v",
+        "qty",
+    ),
     "adjusted_close": ("adj close", "adj_close", "adjusted_close", "adjclose", "adj"),
 }
 

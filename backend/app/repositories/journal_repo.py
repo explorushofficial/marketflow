@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
+from google.api_core.exceptions import FailedPrecondition
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 
@@ -70,19 +71,48 @@ def list_journal_docs(
         query = query.where(filter=FieldFilter("related_event_id", "==", event_id))
     query = query.order_by("created_at", direction=firestore.Query.DESCENDING)
 
-    if cursor:
-        c_snap = db.collection("journal_entries").document(cursor).get()
-        quota_tracker.record_read()
-        if c_snap.exists:
-            query = query.start_after(c_snap)
+    try:
+        if cursor:
+            c_snap = db.collection("journal_entries").document(cursor).get()
+            quota_tracker.record_read()
+            if c_snap.exists:
+                query = query.start_after(c_snap)
 
-    snaps = list(query.limit(limit + 1).stream())
-    quota_tracker.record_read(max(1, len(snaps)))
-    has_more = len(snaps) > limit
-    items = []
-    for s in snaps[:limit]:
-        d = s.to_dict() or {}
-        d["id"] = s.id
-        items.append(d)
-    next_cursor = items[-1]["id"] if has_more and items else None
-    return {"items": items, "next_cursor": next_cursor}
+        snaps = list(query.limit(limit + 1).stream())
+        quota_tracker.record_read(max(1, len(snaps)))
+        has_more = len(snaps) > limit
+        items = []
+        for s in snaps[:limit]:
+            d = s.to_dict() or {}
+            d["id"] = s.id
+            items.append(d)
+        next_cursor = items[-1]["id"] if has_more and items else None
+        return {"items": items, "next_cursor": next_cursor}
+    except FailedPrecondition:
+        snaps = list(
+            db.collection("journal_entries")
+            .where(filter=FieldFilter("user_id", "==", user_id))
+            .limit(200)
+            .stream()
+        )
+        quota_tracker.record_read(max(1, len(snaps)))
+        all_items = []
+        for s in snaps:
+            d = s.to_dict() or {}
+            if symbol and d.get("instrument_symbol") != symbol:
+                continue
+            if event_id and d.get("related_event_id") != event_id:
+                continue
+            d["id"] = s.id
+            all_items.append(d)
+        all_items.sort(key=lambda x: str(x.get("created_at", "")), reverse=True)
+        start_idx = 0
+        if cursor:
+            for idx, item in enumerate(all_items):
+                if item["id"] == cursor:
+                    start_idx = idx + 1
+                    break
+        page = all_items[start_idx : start_idx + limit]
+        has_more = (start_idx + limit) < len(all_items)
+        next_cursor = page[-1]["id"] if has_more and page else None
+        return {"items": page, "next_cursor": next_cursor}
