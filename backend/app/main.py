@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, request_logging_middleware
@@ -27,6 +28,7 @@ def create_app() -> FastAPI:
 
     app.middleware("http")(request_logging_middleware)
     register_exception_handlers(app)
+    app.include_router(auth_router)
 
     @app.get("/health", tags=["health"])
     def health() -> dict:
